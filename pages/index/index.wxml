@@ -1,0 +1,28 @@
+<view class="page">
+  <!-- 品牌标题 -->
+  <view class="brand">
+    <text class="brand-title">随机<text class="brand-accent">决策</text>工具箱</text>
+    <text class="brand-sub">选一个工具，把选择交给运气</text>
+  </view>
+
+  <!-- 工具宫格 -->
+  <view class="grid">
+    <view
+      class="grid-item {{lastUsed === item.key ? 'recent' : ''}}"
+      wx:for="{{tools}}"
+      wx:key="key"
+      data-tool="{{item.key}}"
+      bindtap="goTool"
+    >
+      <view class="recent-badge" wx:if="{{lastUsed === item.key}}">最近</view>
+      <view class="icon-wrap" style="background: {{item.color}}20; color: {{item.color}};">
+        <text class="icon">{{item.icon}}</text>
+      </view>
+      <text class="name">{{item.name}}</text>
+      <text class="desc">{{item.desc}}</text>
+    </view>
+  </view>
+
+  <!-- 底部标语 -->
+  <text class="footer-tip">纯本地 · 免登录 · 无广告</text>
+</view>

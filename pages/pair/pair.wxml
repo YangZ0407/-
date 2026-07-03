@@ -1,0 +1,78 @@
+<view class="page">
+  <!-- 两组列表 -->
+  <view class="groups">
+    <!-- 组 A：地点 -->
+    <view class="group">
+      <view class="group-header">
+        <text class="group-title">📍 地点</text>
+        <text class="group-count">{{listA.length}} 项</text>
+      </view>
+      <view class="tag-list">
+        <view class="tag" wx:for="{{listA}}" wx:key="*this">
+          <text class="tag-text">{{item}}</text>
+          <view class="tag-del" bindtap="delA" data-index="{{index}}">✕</view>
+        </view>
+      </view>
+      <view class="edit-bar">
+        <input
+          class="edit-input"
+          value="{{inputA}}"
+          maxlength="10"
+          placeholder="添加地点"
+          bindinput="onInputA"
+          confirm-type="done"
+          bindconfirm="confirmA"
+        />
+        <view class="btn-add" bindtap="addA">＋</view>
+      </view>
+    </view>
+
+    <!-- 组 B：动作 -->
+    <view class="group">
+      <view class="group-header">
+        <text class="group-title">🎭 动作</text>
+        <text class="group-count">{{listB.length}} 项</text>
+      </view>
+      <view class="tag-list">
+        <view class="tag tag-b" wx:for="{{listB}}" wx:key="*this">
+          <text class="tag-text">{{item}}</text>
+          <view class="tag-del" bindtap="delB" data-index="{{index}}">✕</view>
+        </view>
+      </view>
+      <view class="edit-bar">
+        <input
+          class="edit-input"
+          value="{{inputB}}"
+          maxlength="10"
+          placeholder="添加动作"
+          bindinput="onInputB"
+          confirm-type="done"
+          bindconfirm="confirmB"
+        />
+        <view class="btn-add btn-add-b" bindtap="addB">＋</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 配对结果展示 -->
+  <view class="result-area">
+    <view class="rolling-pair" wx:if="{{animating}}">
+      <text class="pair-text rolling">{{rollingA}}</text>
+      <text class="pair-plus">＋</text>
+      <text class="pair-text rolling">{{rollingB}}</text>
+    </view>
+    <view class="final-pair" wx:elif="{{resultA}}">
+      <text class="pair-text result-a">{{resultA}}</text>
+      <text class="pair-plus">＋</text>
+      <text class="pair-text result-b">{{resultB}}</text>
+    </view>
+    <text class="result-placeholder" wx:else>点击下方按钮随机配对</text>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="bottom-actions">
+    <button class="btn-primary" bindtap="pair" disabled="{{animating}}">
+      {{animating ? '组合中...' : '随机组合'}}
+    </button>
+  </view>
+</view>

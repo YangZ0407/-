@@ -1,0 +1,19 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/wheel/wheel",
+    "pages/coin/coin",
+    "pages/number/number",
+    "pages/lottery/lottery",
+    "pages/truthdare/truthdare",
+    "pages/pair/pair"
+  ],
+  "window": {
+    "navigationBarTitleText": "随机决策工具箱",
+    "navigationBarBackgroundColor": "#0A0D14",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0A0D14",
+    "backgroundTextStyle": "dark"
+  },
+  "sitemapLocation": "sitemap.json"
+}

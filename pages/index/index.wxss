@@ -1,0 +1,107 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 40rpx;
+  animation: pageEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 品牌标题 */
+.brand {
+  text-align: center;
+  padding: 60rpx 30rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.brand-title {
+  font-size: 48rpx;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 2rpx;
+}
+.brand-accent {
+  color: var(--primary);
+}
+.brand-sub {
+  font-size: 24rpx;
+  color: var(--ink-muted);
+  margin-top: 12rpx;
+  letter-spacing: 1rpx;
+}
+
+/* 工具宫格 */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24rpx;
+  padding: 20rpx 30rpx;
+  width: 100%;
+}
+
+.grid-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  border: 1rpx solid var(--border);
+  border-radius: 28rpx;
+  padding: 40rpx 20rpx 32rpx;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+.grid-item:active {
+  transform: scale(0.96);
+}
+.grid-item.recent {
+  border-color: var(--primary);
+}
+
+.recent-badge {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  background: var(--accent);
+  color: #fff;
+  font-size: 20rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 20rpx;
+  font-weight: 600;
+}
+
+.icon-wrap {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20rpx;
+}
+.icon {
+  font-size: 48rpx;
+  font-weight: 700;
+}
+
+.name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.desc {
+  font-size: 22rpx;
+  color: var(--ink-muted);
+  margin-top: 8rpx;
+  text-align: center;
+}
+
+.footer-tip {
+  font-size: 22rpx;
+  color: var(--ink-muted);
+  margin-top: auto;
+  padding: 20rpx;
+  letter-spacing: 2rpx;
+}

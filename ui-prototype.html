@@ -1,0 +1,633 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>随机决策工具箱 — UI 原型</title>
+<style>
+:root {
+  --bg-deep: #0A0D14; --bg-surface: #141822; --bg-raised: #1C2136;
+  --bg-hover: #252B44; --border: #2A2E42; --ink: #E8EAF0;
+  --ink-muted: #7C7E96; --ink-dim: #4A4E66;
+  --primary: #00C9A7; --primary-hover: #00E0BA; --primary-muted: rgba(0,201,167,.15);
+  --accent: #FF6F91; --accent-muted: rgba(255,111,145,.15);
+  --amber: #FFB84D; --amber-muted: rgba(255,184,77,.15);
+  --violet: #6C63FF; --violet-muted: rgba(108,99,255,.15);
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px;
+  --font: -apple-system,BlinkMacSystemFont,"SF Pro","PingFang SC","Helvetica Neue",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(14px,2.2vw,18px)}
+body{
+  font-family:var(--font);
+  background:radial-gradient(ellipse at 50% 0%, #1a1f35, var(--bg-deep));
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:clamp(12px,3vw,40px);-webkit-font-smoothing:antialiased;
+}
+.phone{
+  position:relative;width:min(390px,100%);aspect-ratio:390/844;
+  background:#080a10;border-radius:min(48px,10vw);
+  padding:clamp(8px,2vw,14px);
+  box-shadow:0 0 0 2px #1a1d28,0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04) inset;
+  flex-shrink:0;
+}
+.phone-screen{
+  width:100%;height:100%;border-radius:min(36px,8vw);
+  background:var(--bg-surface);overflow:hidden;position:relative;
+  display:flex;flex-direction:column;
+}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:140px;height:28px;background:#080a10;border-radius:0 0 16px 16px;z-index:20;
+  display:flex;align-items:center;justify-content:center;gap:6px;}
+.phone-notch::after{content:"";width:8px;height:8px;border-radius:50%;background:#1a1d28;}
+.status-bar{display:flex;justify-content:space-between;align-items:center;
+  padding:14px 24px 6px;font-size:12px;font-weight:600;color:var(--ink-muted);background:var(--bg-surface);position:relative;z-index:10;}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 16px;background:var(--bg-surface);border-bottom:1px solid var(--border);min-height:44px;}
+.nav-back{font-size:22px;color:var(--primary);cursor:pointer;width:32px;opacity:0;transition:opacity.2s;}
+.nav-back.show{opacity:1;}.nav-title{font-size:17px;font-weight:600;color:var(--ink);}
+.page-container{flex:1;overflow:hidden;position:relative;background:var(--bg-deep);}
+.page{display:none;height:100%;overflow-y:auto;padding:0 0 12px;}
+.page.active{display:flex;flex-direction:column;}
+.page-enter{animation:slideUp .35s cubic-bezier(.16,1,.3,1);}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.page-heading{padding:20px 20px 0;font-size:24px;font-weight:700;color:var(--ink);letter-spacing:-.3px;}
+.page-heading span{color:var(--primary);}
+.page-sub{padding:2px 20px 16px;font-size:12px;color:var(--ink-muted);}
+.btn-primary{display:block;width:100%;padding:14px;border:none;border-radius:var(--radius-sm);
+  background:var(--primary);color:var(--bg-deep);font-size:15px;font-weight:700;
+  cursor:pointer;transition:all .15s;letter-spacing:.2px;}
+.btn-primary:hover{background:var(--primary-hover);}
+.btn-primary:active{transform:scale(.98);}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-secondary{display:block;width:100%;padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:transparent;color:var(--ink-muted);font-size:13px;cursor:pointer;transition:all .15s;text-align:center;}
+.btn-secondary:hover{color:var(--ink);border-color:var(--ink-dim);}
+.btn-sm{padding:6px 12px;border:none;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+.btn-sm:active{transform:scale(.95);}
+.modal-overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.6);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:50;
+  align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--bg-raised);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:28px 24px;width:260px;text-align:center;
+  animation:slideUp .3s cubic-bezier(.16,1,.3,1);}
+.modal-box .m-title{font-size:13px;color:var(--ink-muted);}
+.modal-box .m-result{font-size:34px;font-weight:700;color:var(--ink);margin:12px 0 24px;min-height:48px;}
+.modal-btn{display:block;width:100%;padding:12px;border:none;border-radius:var(--radius-sm);
+  background:var(--primary);color:var(--bg-deep);font-size:14px;font-weight:700;
+  cursor:pointer;margin-bottom:6px;transition:background .15s;}
+.modal-btn:hover{background:var(--primary-hover);}.modal-btn:active{transform:scale(.98);}
+.modal-close{background:none;border:none;color:var(--ink-muted);font-size:12px;cursor:pointer;padding:8px;}
+.modal-close:hover{color:var(--ink);}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;}
+.home-card{background:var(--bg-raised);border-radius:var(--radius-md);padding:20px 14px 16px;
+  display:flex;flex-direction:column;gap:6px;border:1px solid var(--border);cursor:pointer;
+  transition:transform .15s,background .15s,border-color .15s;position:relative;}
+.home-card:nth-child(1){border-color:var(--primary);}
+.home-card:nth-child(2){border-color:var(--accent);}
+.home-card:nth-child(3){border-color:var(--amber);}
+.home-card:nth-child(4){border-color:var(--violet);}
+.home-card:nth-child(5){border-color:var(--primary);border-style:dashed;}
+.home-card:nth-child(6){border-color:var(--accent);border-style:dashed;}
+.home-card:hover{transform:translateY(-2px);background:var(--bg-hover);}
+.home-card:active{transform:scale(.97);}
+.card-icon{font-size:24px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+  background:var(--primary-muted);border-radius:8px;}
+.home-card:nth-child(2) .card-icon{background:var(--accent-muted);}
+.home-card:nth-child(3) .card-icon{background:var(--amber-muted);}
+.home-card:nth-child(4) .card-icon{background:var(--violet-muted);}
+.home-card:nth-child(5) .card-icon{background:var(--primary-muted);}
+.home-card:nth-child(6) .card-icon{background:var(--accent-muted);}
+.card-name{font-size:14px;font-weight:600;color:var(--ink);}
+.card-desc{font-size:11px;color:var(--ink-muted);line-height:1.4;}
+.home-badge{position:absolute;top:-4px;right:-4px;background:var(--accent);color:#fff;
+  font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;box-shadow:0 2px 6px rgba(255,111,145,.4);}
+.wh-canvas-wrap{display:flex;justify-content:center;position:relative;padding:8px 0 2px;}
+.wh-canvas{width:180px;height:180px;border-radius:50%;}
+.wh-pointer{position:absolute;top:16px;left:50%;transform:translateX(-50%);
+  width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;
+  border-top:14px solid var(--accent);z-index:5;filter:drop-shadow(0 2px 4px rgba(255,111,145,.5));}
+.wh-opts{display:flex;flex-wrap:wrap;gap:6px;padding:4px 16px 0;min-height:32px;}
+.wh-tag{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;
+  background:var(--bg-raised);border:1px solid var(--border);border-radius:16px;
+  font-size:11px;color:var(--ink-muted);transition:all .15s;}
+.wh-tag .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.wh-del{background:none;border:none;color:var(--ink-dim);font-size:14px;cursor:pointer;padding:0 0 0 2px;line-height:1;}
+.wh-del:hover{color:var(--accent);}
+.wh-edit-bar{display:flex;gap:8px;padding:8px 16px 0;}
+.wh-edit-bar input{flex:1;height:34px;background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:0 10px;font-size:12px;color:var(--ink);outline:none;}
+.wh-edit-bar input:focus{border-color:var(--primary);}
+.wh-edit-bar .btn-sm{background:var(--primary-muted);color:var(--primary);white-space:nowrap;}
+.wh-actions{padding:12px 16px;display:flex;flex-direction:column;gap:6px;}
+.wh-count{font-size:10px;color:var(--ink-dim);padding:0 16px 2px;letter-spacing:.3px;}
+.tab-bar{display:flex;background:var(--bg-surface);border-top:1px solid var(--border);
+  padding:3px 0 max(3px,env(safe-area-inset-bottom));
+  position:relative;z-index:10;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab-item{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:4px 10px;font-size:9px;color:var(--ink-dim);cursor:pointer;
+  transition:color .15s;position:relative;white-space:nowrap;min-width:48px;}
+.tab-item .tab-icon{font-size:18px;line-height:1;}
+.tab-item.active{color:var(--primary);}
+.tab-item.active::after{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:18px;height:2px;background:var(--primary);border-radius:0 0 2px 2px;}
+.tab-item:hover{color:var(--primary);}
+.td-mode{display:flex;gap:8px;padding:0 16px 12px;}
+.td-mode-btn{flex:1;padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);
+  background:var(--bg-raised);color:var(--ink-muted);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .15s;text-align:center;}
+.td-mode-btn.active{background:var(--primary-muted);border-color:var(--primary);color:var(--primary);}
+.td-display{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;min-height:160px;}
+.td-question{font-size:22px;font-weight:700;color:var(--ink);text-align:center;line-height:1.5;max-width:280px;}
+.td-question .label{font-size:12px;font-weight:600;color:var(--primary);display:block;margin-bottom:8px;}
+.pair-section{padding:0 16px;}
+.pair-section .sec-label{font-size:11px;font-weight:600;color:var(--ink-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px;}
+.pair-list{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;min-height:44px;margin-bottom:8px;}
+.pair-item{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:13px;color:var(--ink);border-bottom:1px solid var(--border);}
+.pair-item:last-child{border-bottom:none;}
+.pair-item button{background:none;border:none;color:var(--ink-dim);font-size:16px;cursor:pointer;padding:0 0 0 8px;}
+.pair-item button:hover{color:var(--accent);}
+.pair-add-row{display:flex;gap:6px;margin-top:6px;}
+.pair-add-row input{flex:1;height:34px;background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:0 10px;font-size:12px;color:var(--ink);outline:none;}
+.pair-add-row input:focus{border-color:var(--primary);}
+.pair-add-row .btn-sm{background:var(--primary-muted);color:var(--primary);white-space:nowrap;}
+.pair-result{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px 20px 0;}
+.pair-box{background:var(--bg-raised);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:16px 20px;font-size:20px;font-weight:700;color:var(--ink);}
+.pair-plus{font-size:24px;color:var(--ink-dim);}
+.pair-box:nth-child(1){border-color:var(--primary);color:var(--primary);}
+.pair-box:nth-child(3){border-color:var(--accent);color:var(--accent);}
+.num-range{display:flex;align-items:center;gap:12px;background:var(--bg-raised);
+  border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;margin:12px 16px 0;}
+.num-field{flex:1;display:flex;flex-direction:column;gap:3px;}
+.num-field label{font-size:11px;color:var(--ink-muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.num-field input{height:44px;background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);text-align:center;font-size:22px;font-weight:700;
+  color:var(--primary);outline:none;transition:border-color .15s;}
+.num-field input:focus{border-color:var(--primary);}
+.num-sep{font-size:18px;color:var(--ink-dim);margin-top:14px;}
+.num-config{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-md);
+  margin:8px 16px 0;padding:10px 14px;}
+.num-cfg-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;color:var(--ink);}
+.num-stepper{display:flex;align-items:center;gap:8px;}
+.num-stepper button{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);
+  background:var(--bg-surface);color:var(--ink);font-size:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.num-stepper button:hover{background:var(--bg-hover);}
+.num-stepper span{font-size:16px;font-weight:600;color:var(--primary);min-width:20px;text-align:center;}
+.switch{position:relative;display:inline-block;width:36px;height:20px;cursor:pointer;}
+.switch-track{position:absolute;inset:0;background:var(--border);border-radius:10px;transition:background .2s;}
+.switch-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .2s;}
+.num-result{flex:1;display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:700;color:var(--primary);padding:12px 16px;text-align:center;letter-spacing:2px;word-break:break-all;}
+.num-placeholder{font-size:13px;color:var(--ink-dim);}
+.num-history{padding:0 16px;font-size:12px;color:var(--ink-muted);}
+.lot-input{padding:10px 16px;}
+.lot-input textarea{width:100%;min-height:72px;background:var(--bg-raised);
+  border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;
+  font-size:13px;font-family:var(--font);color:var(--ink);resize:none;outline:none;}
+.lot-input textarea:focus{border-color:var(--primary);}
+.lot-count{font-size:11px;color:var(--ink-muted);padding:2px 16px 0;}
+.lot-mode{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font-size:13px;color:var(--ink);}
+.lot-mode select{border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:6px 10px;font-size:12px;background:var(--bg-raised);color:var(--primary);outline:none;cursor:pointer;}
+.lot-lists{padding:0 16px;}
+.lot-list{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:6px;overflow:hidden;}
+.lot-list summary{font-size:13px;font-weight:600;cursor:pointer;padding:10px 14px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;}
+.lot-list .l-body{padding:0 14px 10px;}
+.lot-list .l-item{font-size:13px;padding:5px 0;color:var(--ink-muted);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.lot-list .l-item:last-child{border-bottom:none;}
+.lot-list .l-item::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--primary);flex-shrink:0;}
+.lot-list .drawn{color:var(--ink-dim);text-decoration:line-through;}
+.lot-list .drawn::before{background:var(--ink-dim);}
+.lot-list .empty{color:var(--ink-dim);text-align:center;padding:10px;font-size:12px;}
+.page::-webkit-scrollbar{width:3px;}
+.page::-webkit-scrollbar-track{background:transparent;}
+.page::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+@media(max-width:420px){
+  .phone{width:100%;aspect-ratio:390/844;border-radius:0;padding:0;box-shadow:none;background:transparent;}
+  .phone-screen{border-radius:0;}.phone-notch{display:none;}
+  body{padding:0;background:var(--bg-deep);}
+}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="phone-notch"></div>
+  <div class="phone-screen">
+    <div class="status-bar"><span>9:41</span><span style="display:flex;gap:4px;">📶📶🔋</span></div>
+    <div class="nav-bar">
+      <span class="nav-back" onclick="goHome()">←</span>
+      <span class="nav-title" id="navTitle">随机决策工具箱</span>
+      <span class="nav-right"></span>
+    </div>
+    <div class="page-container" id="pageContainer">
+
+      <!-- HOME -->
+      <div class="page active page-enter" id="page-home">
+        <div class="page-heading">随机<span>决策</span>工具箱</div>
+        <div class="page-sub">选一个工具，把选择交给运气 ✦</div>
+        <div class="home-grid" id="homeGrid"></div>
+      </div>
+
+      <!-- WHEEL -->
+      <div class="page" id="page-wheel">
+        <div>
+          <div class="wh-canvas-wrap">
+            <canvas id="wheelCanvas" class="wh-canvas" width="360" height="360"></canvas>
+            <div class="wh-pointer"></div>
+          </div>
+          <div class="wh-opts" id="wheelOptions"></div>
+          <div class="wh-count">共 <span id="optCount">8</span> 项</div>
+          <div class="wh-edit-bar">
+            <input id="newOptInput" placeholder="输入新选项" maxlength="10" onkeydown="if(event.key==='Enter')addOption()">
+            <button class="btn-sm" onclick="addOption()" id="addOptBtn">＋添加</button>
+          </div>
+        </div>
+        <div class="wh-actions" style="margin-top:auto;">
+          <button class="btn-primary" id="btnSpin" onclick="spinWheel()">开始转动</button>
+          <button class="btn-secondary" onclick="resetOptions()">重置清空</button>
+        </div>
+      </div>
+
+      <!-- COIN -->
+      <div class="page" id="page-coin">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;">
+          <div class="coin" id="coinEl" onclick="flipCoin()" style="width:120px;height:120px;border-radius:50%;position:relative;transform-style:preserve-3d;cursor:pointer;">
+            <div style="position:absolute;width:100%;height:100%;border-radius:50%;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font-size:40px;border:3px solid rgba(255,255,255,.1);background:linear-gradient(145deg,#f5c542,#d4a020);">🌞</div>
+            <div style="position:absolute;width:100%;height:100%;border-radius:50%;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font-size:40px;border:3px solid rgba(255,255,255,.1);background:linear-gradient(145deg,#a8b0c0,#8890a0);transform:rotateY(180deg);">🌙</div>
+          </div>
+          <div style="font-size:12px;color:var(--ink-muted);text-align:center;margin-top:20px;" id="coinResult">点击抛掷硬币</div>
+        </div>
+        <div style="padding:0 16px 16px;"><button class="btn-primary" id="btnCoin" onclick="flipCoin()">抛掷硬币</button></div>
+      </div>
+
+      <!-- NUMBER -->
+      <div class="page" id="page-number">
+        <div class="num-range">
+          <div class="num-field"><label>最小值</label><input type="number" id="numMin" value="1"></div>
+          <span class="num-sep">—</span>
+          <div class="num-field"><label>最大值</label><input type="number" id="numMax" value="100"></div>
+        </div>
+        <div class="num-config">
+          <div class="num-cfg-row">
+            <span>生成数量</span>
+            <div class="num-stepper">
+              <button onclick="changeCount(-1)">−</button>
+              <span id="numCount">1</span>
+              <button onclick="changeCount(1)">＋</button>
+            </div>
+          </div>
+          <div class="num-cfg-row">
+            <span>可重复</span>
+            <label class="switch" onclick="toggleRepeat()">
+              <span class="switch-track" id="repeatTrack"><span class="switch-thumb" id="repeatThumb"></span></span>
+            </label>
+          </div>
+        </div>
+        <div class="num-result" id="numResult"><span class="num-placeholder">点击下方生成</span></div>
+        <div class="num-history"><details><summary>本次会话历史</summary><div id="numHistory"></div></details></div>
+        <div style="padding:8px 16px 16px;"><button class="btn-primary" onclick="generateNumbers()" id="btnGen">生成随机数</button></div>
+      </div>
+
+      <!-- LOTTERY -->
+      <div class="page" id="page-lottery">
+        <div class="lot-input">
+          <textarea id="lotteryText" placeholder="每行一个选项，或用英文逗号分隔" oninput="parseLottery()">选项A&#10;选项B&#10;选项C&#10;选项D</textarea>
+        </div>
+        <div class="lot-count" id="lotteryCount">已识别 4 个选项</div>
+        <div class="lot-mode">
+          <span>抽取模式</span>
+          <select id="lotteryMode"><option value="0">不放回</option><option value="1">可放回</option></select>
+        </div>
+        <div style="padding:0 16px 8px;"><button class="btn-primary" id="btnLottery" onclick="drawLottery()">开始抽签</button></div>
+        <div class="lot-lists">
+          <details class="lot-list" open>
+            <summary>待抽列表 <span style="color:var(--primary);font-weight:700;" id="remainCount">4</span></summary>
+            <div class="l-body" id="remainList"></div>
+          </details>
+          <details class="lot-list">
+            <summary>已抽列表 <span style="color:var(--accent);font-weight:700;" id="drawnCount">0</span></summary>
+            <div class="l-body" id="drawnList"></div>
+          </details>
+        </div>
+        <div style="padding:0 16px 16px;"><button class="btn-secondary" onclick="resetLottery()">重置全部</button></div>
+      </div>
+
+      <!-- TRUTH OR DARE -->
+      <div class="page" id="page-truthdare">
+        <div class="page-heading">真心话<span>大冒险</span></div>
+        <div class="page-sub">选择模式，接受挑战 ✦</div>
+        <div class="td-mode">
+          <div class="td-mode-btn active" data-mode="truth" onclick="setTDmode('truth')">💬 真心话</div>
+          <div class="td-mode-btn" data-mode="dare" onclick="setTDmode('dare')">🔥 大冒险</div>
+        </div>
+        <div class="td-display">
+          <div class="td-question" id="tdQuestion">
+            <span class="label">💬 真心话</span>
+            点击下方按钮开始
+          </div>
+        </div>
+        <div style="padding:0 16px 16px;"><button class="btn-primary" onclick="drawTD()" id="btnTD">抽一个</button></div>
+      </div>
+
+      <!-- PAIR GENERATOR -->
+      <div class="page" id="page-pair">
+        <div class="page-heading">随机<span>组合</span></div>
+        <div class="page-sub">两组元素随机配对 ✦</div>
+        <div class="pair-section" style="padding-top:8px;">
+          <div class="sec-label">📍 地点</div>
+          <div class="pair-list" id="pairListA"></div>
+          <div class="pair-add-row">
+            <input id="pairInputA" placeholder="添加地点" maxlength="10" onkeydown="if(event.key==='Enter')addPairItem('A')">
+            <button class="btn-sm" onclick="addPairItem('A')">＋添加</button>
+          </div>
+        </div>
+        <div class="pair-section" style="padding-top:10px;">
+          <div class="sec-label">🎭 动作</div>
+          <div class="pair-list" id="pairListB"></div>
+          <div class="pair-add-row">
+            <input id="pairInputB" placeholder="添加动作" maxlength="10" onkeydown="if(event.key==='Enter')addPairItem('B')">
+            <button class="btn-sm" onclick="addPairItem('B')">＋添加</button>
+          </div>
+        </div>
+        <div class="pair-result" id="pairResult">
+          <div class="pair-box">???</div>
+          <div class="pair-plus">＋</div>
+          <div class="pair-box">???</div>
+        </div>
+        <div style="padding:12px 16px 16px;margin-top:auto;"><button class="btn-primary" onclick="drawPair()">随机组合</button></div>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-box">
+        <div class="m-title" id="modalTitle">🎯 结果</div>
+        <div class="m-result" id="modalResult"></div>
+        <button class="modal-btn" id="modalBtn">再来一次</button>
+        <button class="modal-close" onclick="closeModal()">关闭</button>
+      </div>
+    </div>
+
+    <div class="tab-bar" id="tabBar"></div>
+  </div>
+</div>
+<script>
+const COLORS = ["#00C9A7","#FF6F91","#FFB84D","#6C63FF","#45D6C0","#F5A6C8","#7C7E96","#FF8A5C"];
+const TRUTHS = ["你最尴尬的一次经历是什么？","你暗恋过谁？","你撒过最大的谎是什么？","你做过最疯狂的事是什么？","你最害怕什么？","你偷偷做过什么坏事？","你的手机密码是什么？","你最后一次哭是什么时候？","你最想穿越到哪个时代？","你最想和谁交换人生？","你做过最后悔的决定是什么？","你的理想型是什么样的？","你最不敢尝试的事情是什么？","你收到过最奇葩的礼物是什么？","你最近一次熬夜是为了什么？","你小时候的梦想是什么？"];
+const DARES = ["对身边的人说一句土味情话","模仿一种动物叫声持续10秒","闭眼转3圈后走直线","用方言念一段绕口令","做10个俯卧撑","学蜡笔小新说话1分钟","给手机通讯录第5个人发"我爱你"","单脚站立30秒","用夸张语气读一条新闻","原地高抬腿20个","用唱歌的方式回答下一个问题","左手画圆右手画方","学机器人走路绕一圈","对一个陌生人说"你今天真好看"","做5个波比跳","模仿一个明星的经典台词"];
+
+let wheelOpts = ["米饭套餐","面条","麻辣烫","快餐","沙拉","饺子","盖饭","粥"];
+let wheelAngle = 0, spinning = false;
+let currentPage = "home";
+let numCount = 1, numRepeat = true, numHistory = [];
+let lotteryPool = ["选项A","选项B","选项C","选项D"];
+let lotteryRemain = [...lotteryPool], lotteryDrawn = [];
+let tdMode = "truth";
+let pairA = ["厕所","厨房","阳台","卧室","教室","办公室","地铁","电梯"];
+let pairB = ["唱歌","跳舞","读书","做饭","睡觉","打游戏","画画","做俯卧撑"];
+
+const TABS = [
+  {id:"home",icon:"⌂",label:"首页"},{id:"wheel",icon:"◎",label:"转盘"},
+  {id:"coin",icon:"⊙",label:"硬币"},{id:"number",icon:"#",label:"数字"},
+  {id:"lottery",icon:"☰",label:"抽签"},{id:"truthdare",icon:"?",label:"真心话"},
+  {id:"pair",icon:"∞",label:"组合"}
+];
+const TITLES = {home:"随机决策工具箱",wheel:"随机转盘",coin:"抛硬币",number:"随机数字",
+  lottery:"抽签摇号",truthdare:"真心话大冒险",pair:"随机组合"};
+
+function init(){
+  document.getElementById("homeGrid").innerHTML = [
+    {icon:"◎",name:"随机转盘",desc:"自定义选项，转出答案",id:"wheel"},
+    {icon:"⊙",name:"抛硬币",desc:"快速二选一",id:"coin"},
+    {icon:"#",name:"随机数字",desc:"区间取值，精准随机",id:"number"},
+    {icon:"☰",name:"抽签摇号",desc:"批量抽选，公平透明",id:"lottery"},
+    {icon:"?",name:"真心话大冒险",desc:"聚会游戏，刺激挑战",id:"truthdare"},
+    {icon:"∞",name:"随机组合",desc:"两组元素随机配对",id:"pair"},
+  ].map((t,i) => `<div class="home-card" onclick="navigateTo('${t.id}')">
+    ${i===0?"<div class=\"home-badge\">最近</div>":""}
+    <div class="card-icon">${t.icon}</div>
+    <div class="card-name">${t.name}</div>
+    <div class="card-desc">${t.desc}</div></div>`
+  ).join("");
+
+  document.getElementById("tabBar").innerHTML = TABS.map(t =>
+    `<div class="tab-item ${t.id==="home"?"active":""}" onclick="navigateTo('${t.id}')">
+      <div class="tab-icon">${t.icon}</div><div>${t.label}</div></div>`
+  ).join("");
+
+  drawWheel(0); renderWheelTags();
+  renderLottery(); renderPairLists();
+}
+
+function navigateTo(id){
+  if(spinning)return;
+  document.querySelectorAll(".page").forEach(p=>{p.classList.remove("active","page-enter")});
+  document.getElementById("page-"+id).classList.add("active","page-enter");
+  document.querySelectorAll(".tab-item").forEach(t=>t.classList.remove("active"));
+  const tab=[...document.querySelectorAll(".tab-item")].find(t=>t.textContent.includes(TABS.find(x=>x.id===id)?.label||""));
+  if(tab)tab.classList.add("active");
+  document.querySelector(".nav-back").classList.toggle("show",id!=="home");
+  document.getElementById("navTitle").textContent=TITLES[id];
+  currentPage=id;
+}
+function goHome(){navigateTo("home")}
+
+// Wheel
+function drawWheel(rotate){
+  const c=document.getElementById("wheelCanvas"),ctx=c.getContext("2d");
+  const cx=180,cy=180,r=160,n=wheelOpts.length,arc=2*Math.PI/n||Math.PI*2;
+  ctx.clearRect(0,0,360,360);ctx.save();ctx.translate(cx,cy);ctx.rotate(rotate);
+  for(let i=0;i<n;i++){
+    const s=i*arc,e=s+arc;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,s,e);ctx.closePath();
+    ctx.fillStyle=COLORS[i%COLORS.length];ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.rotate(s+arc/2);ctx.textAlign="right";
+    ctx.fillStyle="#fff";ctx.font="bold "+Math.min(12,Math.round(70/n))+"px -apple-system,sans-serif";
+    ctx.shadowColor="rgba(0,0,0,.3)";ctx.shadowBlur=2;
+    ctx.fillText(wheelOpts[i],r-12,3);ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(0,0,14,0,2*Math.PI);
+  ctx.fillStyle="var(--bg-raised)";ctx.fill();
+  ctx.strokeStyle="var(--primary)";ctx.lineWidth=2;ctx.stroke();
+  ctx.restore();
+}
+function renderWheelTags(){
+  document.getElementById("wheelOptions").innerHTML=wheelOpts.map((o,i)=>
+    `<span class="wh-tag"><span class="dot" style="background:${COLORS[i%COLORS.length]}"></span>${o}
+      <button class="wh-del" onclick="delOption(${i})" ${wheelOpts.length<=2?"disabled":""}>×</button></span>`
+  ).join("");
+  document.getElementById("optCount").textContent=wheelOpts.length;
+  document.getElementById("addOptBtn").disabled=wheelOpts.length>=8;
+}
+function addOption(){
+  const inp=document.getElementById("newOptInput");
+  const t=inp.value.trim();inp.value="";
+  if(!t||wheelOpts.length>=8)return;
+  wheelOpts.push(t);renderWheelTags();drawWheel(wheelAngle);
+}
+function delOption(i){
+  if(wheelOpts.length<=2)return;
+  wheelOpts.splice(i,1);renderWheelTags();drawWheel(wheelAngle);
+}
+function resetOptions(){
+  wheelOpts=["选项A","选项B","选项C","选项D"];wheelAngle=0;
+  renderWheelTags();drawWheel(0);
+}
+function spinWheel(){
+  if(spinning||wheelOpts.length<2)return;spinning=true;
+  document.getElementById("btnSpin").disabled=true;document.getElementById("btnSpin").textContent="转动中…";
+  const spin=Math.random()*2*Math.PI+8*Math.PI,start=wheelAngle,dur=2500,t0=performance.now();
+  function anim(now){
+    const t=Math.min((now-t0)/dur,1),ease=1-Math.pow(1-t,3);
+    wheelAngle=start+spin*ease;drawWheel(wheelAngle);
+    if(t<1)requestAnimationFrame(anim);else{
+      spinning=false;document.getElementById("btnSpin").disabled=false;
+      document.getElementById("btnSpin").textContent="开始转动";
+      const arc=2*Math.PI/wheelOpts.length;
+      const norm=((wheelAngle%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+      const idx=Math.floor(((2*Math.PI-norm+Math.PI/2)%(2*Math.PI))/arc)%wheelOpts.length;
+      showModal("🎉 结果是",wheelOpts[idx]);
+    }
+  }
+  requestAnimationFrame(anim);
+}
+
+// Coin
+let coinFlipping=false;
+function flipCoin(){
+  if(coinFlipping)return;coinFlipping=true;
+  document.getElementById("btnCoin").disabled=true;document.getElementById("btnCoin").textContent="抛掷中…";
+  const el=document.getElementById("coinEl");
+  el.style.animation="none";void el.offsetWidth;
+  el.style.animation="coinFlip 1.5s cubic-bezier(.4,.0,.2,1)";
+  const r=Math.random()<.5?"🌞 正面":"🌙 反面";
+  setTimeout(()=>{
+    el.style.animation="";coinFlipping=false;
+    document.getElementById("btnCoin").disabled=false;document.getElementById("btnCoin").textContent="抛掷硬币";
+    document.getElementById("coinResult").textContent="上次结果："+r;
+    showModal("🎯 结果",r);
+  },1500);
+}
+
+// Number
+function changeCount(d){numCount=Math.max(1,Math.min(10,numCount+d));document.getElementById("numCount").textContent=numCount;}
+function toggleRepeat(){
+  numRepeat=!numRepeat;
+  const t=document.getElementById("repeatTrack"),b=document.getElementById("repeatThumb");
+  t.style.background=numRepeat?"var(--primary)":"var(--border)";
+  b.style.transform=numRepeat?"translateX(16px)":"translateX(0)";
+}
+function generateNumbers(){
+  let min=parseInt(document.getElementById("numMin").value)||1;
+  let max=parseInt(document.getElementById("numMax").value)||100;
+  if(min>max){[min,max]=[max,min];document.getElementById("numMin").value=min;document.getElementById("numMax").value=max;}
+  const c=numCount,r=numRepeat;
+  if(!r&&max-min+1<c){showModal("⚠️","范围太小，无法生成不重复的数");return;}
+  const el=document.getElementById("numResult"),t0=performance.now();
+  function roll(now){
+    if(now-t0<800){
+      el.textContent=Array.from({length:c},()=>Math.floor(Math.random()*(max-min+1))+min).join(", ");
+      el.style.opacity=.4;requestAnimationFrame(roll);
+    }else{
+      let f;if(r)f=Array.from({length:c},()=>Math.floor(Math.random()*(max-min+1))+min);
+      else{const p=Array.from({length:max-min+1},(_,i)=>i+min);
+        for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]];}
+        f=p.slice(0,c);}
+      el.textContent=f.join(", ");el.style.opacity=1;
+      numHistory.push(f);
+      document.getElementById("numHistory").innerHTML=numHistory.map((h,i)=>`<div class="h-item">第${i+1}次 · ${h.join(", ")}</div>`).join("");
+    }
+  }
+  requestAnimationFrame(roll);
+}
+
+// Lottery
+function parseLottery(){
+  const items=document.getElementById("lotteryText").value.split(/[\n,，]/).map(s=>s.trim()).filter(s=>s.length>0);
+  lotteryPool=items;document.getElementById("lotteryCount").textContent=`已识别 ${items.length} 个选项`;
+  resetLottery();
+}
+function resetLottery(){lotteryRemain=[...lotteryPool];lotteryDrawn=[];renderLottery();}
+function renderLottery(){
+  document.getElementById("remainCount").textContent=lotteryRemain.length;
+  document.getElementById("drawnCount").textContent=lotteryDrawn.length;
+  document.getElementById("remainList").innerHTML=lotteryRemain.length
+    ?lotteryRemain.map(i=>`<div class="l-item">${i}</div>`).join(""):"<div class=\"empty\">全部已抽取</div>";
+  document.getElementById("drawnList").innerHTML=lotteryDrawn.length
+    ?lotteryDrawn.map(i=>`<div class="l-item drawn">${i}</div>`).join(""):"<div class=\"empty\">暂无已抽取项</div>";
+}
+function drawLottery(){
+  if(!lotteryRemain.length){showModal("⚠️","没有可抽取的选项");return;}
+  document.getElementById("btnLottery").disabled=true;document.getElementById("btnLottery").textContent="抽取中…";
+  const rep=document.getElementById("lotteryMode").value==="1",t0=performance.now();
+  function roll(now){
+    if(now-t0<1200){
+      document.getElementById("btnLottery").textContent="抽取中… "+lotteryRemain[Math.floor(Math.random()*lotteryRemain.length)];
+      requestAnimationFrame(roll);
+    }else{
+      const idx=Math.floor(Math.random()*lotteryRemain.length),r=lotteryRemain[idx];
+      if(!rep){lotteryRemain.splice(idx,1);lotteryDrawn.push(r);}
+      renderLottery();document.getElementById("btnLottery").disabled=false;
+      document.getElementById("btnLottery").textContent="开始抽签";
+      showModal("🎯 抽签结果",r);
+    }
+  }
+  requestAnimationFrame(roll);
+}
+
+// Truth or Dare
+function setTDmode(mode){tdMode=mode;
+  document.querySelectorAll(".td-mode-btn").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));}
+function drawTD(){
+  const pool=tdMode==="truth"?TRUTHS:DARES;
+  const q=pool[Math.floor(Math.random()*pool.length)];
+  const label=tdMode==="truth"?"💬 真心话":"🔥 大冒险";
+  document.getElementById("tdQuestion").innerHTML=`<span class="label">${label}</span>${q}`;
+}
+
+// Pair Generator
+function renderPairLists(){
+  const render=(list,id)=>{
+    document.getElementById("pairList"+id).innerHTML=list.length
+      ?list.map((item,i)=>`<div class="pair-item"><span>${item}</span><button onclick="delPairItem('${id}',${i})">×</button></div>`).join("")
+      :"<div style=\"color:var(--ink-dim);font-size:12px;text-align:center;padding:10px;\">暂无元素，添加一些吧</div>";
+  };
+  render(pairA,"A");render(pairB,"B");
+}
+function addPairItem(side){
+  const inp=document.getElementById("pairInput"+side);
+  const t=inp.value.trim();inp.value="";
+  if(!t)return;
+  if(side==="A")pairA.push(t);else pairB.push(t);
+  renderPairLists();
+}
+function delPairItem(side,i){
+  if(side==="A")pairA.splice(i,1);else pairB.splice(i,1);
+  renderPairLists();
+}
+function drawPair(){
+  if(!pairA.length||!pairB.length){showModal("⚠️","请至少添加一组地点和动作");return;}
+  const a=pairA[Math.floor(Math.random()*pairA.length)];
+  const b=pairB[Math.floor(Math.random()*pairB.length)];
+  document.getElementById("pairResult").innerHTML=
+    `<div class="pair-box">${a}</div><div class="pair-plus">＋</div><div class="pair-box">${b}</div>`;
+}
+
+// Modal
+function showModal(title,text){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalResult").textContent=text;
+  document.getElementById("modalOverlay").classList.add("show");
+}
+function closeModal(){document.getElementById("modalOverlay").classList.remove("show");}
+
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>

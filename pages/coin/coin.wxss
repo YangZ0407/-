@@ -1,0 +1,75 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: pageEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 硬币区域 */
+.coin-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 800rpx;
+  padding: 60rpx 0;
+}
+
+.coin {
+  width: 240rpx;
+  height: 240rpx;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+/* 3D 翻转动画 */
+.coin.flip-front {
+  animation: flipFront 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.coin.flip-back {
+  animation: flipBack 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes flipFront {
+  from { transform: rotateY(0deg) rotateX(0deg); }
+  to   { transform: rotateY(2880deg) rotateX(720deg); }
+}
+@keyframes flipBack {
+  from { transform: rotateY(0deg) rotateX(0deg); }
+  to   { transform: rotateY(3060deg) rotateX(720deg); }
+}
+
+/* 硬币正反面 */
+.coin-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 50%;
+  font-size: 96rpx;
+}
+
+.coin-face.front {
+  background: linear-gradient(135deg, #FFB84D, #FF8C42);
+  box-shadow: 0 0 40rpx rgba(255, 184, 77, 0.3), inset 0 0 20rpx rgba(255,255,255,0.2);
+  border: 4rpx solid rgba(255,255,255,0.15);
+}
+
+.coin-face.back {
+  background: linear-gradient(135deg, #6C63FF, #845EF7);
+  transform: rotateY(180deg);
+  box-shadow: 0 0 40rpx rgba(108, 99, 255, 0.3), inset 0 0 20rpx rgba(255,255,255,0.2);
+  border: 4rpx solid rgba(255,255,255,0.15);
+}
+
+/* 上次结果提示 */
+.last-hint {
+  font-size: 26rpx;
+  color: var(--ink-muted);
+  padding-bottom: 20rpx;
+}

@@ -1,0 +1,64 @@
+<view class="page">
+  <!-- 区间输入 -->
+  <view class="section">
+    <text class="section-label">取值范围</text>
+    <view class="input-group">
+      <view class="input-item">
+        <text class="input-label">最小值</text>
+        <input class="num-input" type="number" value="{{minVal}}" bindinput="setMin" />
+      </view>
+      <text class="sep">~</text>
+      <view class="input-item">
+        <text class="input-label">最大值</text>
+        <input class="num-input" type="number" value="{{maxVal}}" bindinput="setMax" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 配置区 -->
+  <view class="section config">
+    <view class="config-row">
+      <text class="config-label">生成数量</text>
+      <view class="stepper">
+        <view class="step-btn" bindtap="decCount">−</view>
+        <text class="step-val">{{count}}</text>
+        <view class="step-btn" bindtap="incCount">＋</view>
+      </view>
+    </view>
+    <view class="config-row">
+      <text class="config-label">允许重复</text>
+      <switch checked="{{repeatable}}" bindchange="toggleRepeat" color="#00C9A7"/>
+    </view>
+  </view>
+
+  <!-- 结果展示区 -->
+  <view class="result-area">
+    <view class="result-grid" wx:if="{{results.length > 0}}">
+      <view class="result-num {{animating ? 'rolling' : ''}}" wx:for="{{results}}" wx:key="index">
+        {{item.val}}
+      </view>
+    </view>
+    <text class="result-placeholder" wx:else>点击下方按钮生成随机数</text>
+  </view>
+
+  <!-- 会话历史 -->
+  <view class="history-section" wx:if="{{history.length > 0}}">
+    <view class="history-header" bindtap="toggleHistory">
+      <text class="history-title">本次会话历史 ({{history.length}})</text>
+      <text class="arrow {{historyOpen ? 'open' : ''}}">▸</text>
+    </view>
+    <view class="history-body" wx:if="{{historyOpen}}">
+      <view class="history-item" wx:for="{{history}}" wx:for-index="hi" wx:key="hi">
+        <text class="h-round">第{{hi + 1}}次</text>
+        <text class="h-vals">{{item.join(', ')}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="bottom-actions">
+    <button class="btn-primary" bindtap="generate" disabled="{{animating}}">
+      {{animating ? '生成中...' : '生成随机数'}}
+    </button>
+  </view>
+</view>

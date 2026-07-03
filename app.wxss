@@ -1,0 +1,146 @@
+/* === 随机决策工具箱 V2 · 全局暗色主题 === */
+
+page {
+  /* 色彩系统 */
+  --primary: #00C9A7;
+  --accent: #FF6F91;
+  --amber: #FFB84D;
+  --violet: #6C63FF;
+  --bg-deep: #0A0D14;
+  --bg-surface: #141822;
+  --bg-raised: #1C2136;
+  --ink: #E8EAF0;
+  --ink-muted: #7C7E96;
+  --border: rgba(255,255,255,0.08);
+  --shadow: 0 8rpx 32rpx rgba(0,0,0,0.4);
+
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro", "PingFang SC", sans-serif;
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-size: 30rpx;
+  line-height: 1.5;
+}
+
+view, text, button, input, textarea, scroll-view, image, picker, canvas, navigator, swiper, swiper-item {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* === 通用按钮 === */
+.btn-primary {
+  height: 96rpx;
+  background: var(--primary);
+  color: #0A0D14;
+  border: none;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+}
+.btn-primary[disabled] {
+  opacity: 0.4;
+}
+.btn-primary:active {
+  opacity: 0.85;
+}
+
+.btn-secondary {
+  height: 80rpx;
+  background: var(--bg-raised);
+  color: var(--ink);
+  border: 1rpx solid var(--border);
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-secondary:active { opacity: 0.7; }
+
+.btn-text {
+  background: none;
+  border: none;
+  color: var(--ink-muted);
+  font-size: 28rpx;
+  padding: 16rpx;
+}
+
+/* === 通用弹窗 === */
+.modal-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 100;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg-surface);
+  border: 1rpx solid var(--border);
+  border-radius: 28rpx;
+  padding: 48rpx 40rpx;
+  z-index: 101;
+  width: 600rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-title {
+  font-size: 28rpx;
+  color: var(--ink-muted);
+  margin-bottom: 16rpx;
+}
+
+.modal-result {
+  font-size: 56rpx;
+  font-weight: 800;
+  color: var(--primary);
+  margin: 24rpx 0 36rpx;
+  text-align: center;
+  word-break: break-all;
+}
+
+/* === 通用动画 === */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translate(-50%, -40%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(20rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === 通用页面容器 === */
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  animation: pageEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* === 通用底部操作栏 === */
+.bottom-actions {
+  padding: 24rpx 30rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}

@@ -1,0 +1,32 @@
+<view class="page">
+  <!-- 模式切换 -->
+  <view class="mode-tabs">
+    <view
+      class="tab {{mode === 'truth' ? 'active' : ''}}"
+      data-mode="truth"
+      bindtap="switchMode"
+    >💬 真心话</view>
+    <view
+      class="tab {{mode === 'dare' ? 'active' : ''}}"
+      data-mode="dare"
+      bindtap="switchMode"
+    >🔥 大冒险</view>
+  </view>
+
+  <!-- 展示区 -->
+  <view class="display-area">
+    <view class="rolling-text" wx:if="{{animating}}">{{rollingText}}</view>
+    <view class="current-text" wx:elif="{{currentText}}">{{currentText}}</view>
+    <view class="placeholder" wx:else>
+      <text class="placeholder-icon">{{mode === 'truth' ? '💬' : '🔥'}}</text>
+      <text class="placeholder-text">点击下方按钮抽取{{mode === 'truth' ? '真心话' : '大冒险'}}</text>
+    </view>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="bottom-actions">
+    <button class="btn-primary" bindtap="draw" disabled="{{animating}}">
+      {{animating ? '抽取中...' : '抽一个'}}
+    </button>
+  </view>
+</view>
